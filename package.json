@@ -1,0 +1,21 @@
+{
+  "name": "nori-statusline-fix",
+  "version": "1.0.0",
+  "description": "Reapplies the per-project skillset fallback to nori-skillsets' Claude Code status line after npm install.",
+  "type": "module",
+  "bin": {
+    "nori-statusline-fix": "./cli.js"
+  },
+  "files": [
+    "cli.js",
+    "src/"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "postinstall": "node ./cli.js apply"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
