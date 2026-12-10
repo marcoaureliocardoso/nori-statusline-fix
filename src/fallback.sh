@@ -7,7 +7,10 @@ if [ -z "$SKILLSET_NAME" ]; then
             [ -f "$_m" ] || continue
             _dir=$(jq -r '.installDir // empty' "$_m" 2>/dev/null)
             if [ -n "$_dir" ] && { [ "$_dir" = "$CWD_SKILLSET" ] || [ "$CWD_SKILLSET" != "${CWD_SKILLSET#"$_dir/"}" ]; }; then
-                SKILLSET_NAME=$(jq -r '.skillsetName // empty' "$_m" 2>/dev/null)
+                # skillsetName comes from an untrusted manifest and is printed
+                # via `echo -e`: strip backslashes and control characters so it
+                # cannot inject ANSI/OSC terminal sequences.
+                SKILLSET_NAME=$(jq -r '.skillsetName // empty' "$_m" 2>/dev/null | tr -d '\\' | tr -d '[:cntrl:]')
                 [ -n "$SKILLSET_NAME" ] && break
             fi
         done

@@ -130,6 +130,9 @@ reinstall reverts `node_modules/nori-skillsets`. Options:
   reports an error instead of writing a corrupt script.
 - **Backwards compatible**: the fallback only runs when no global
   `activeSkillset` is set, so global installs behave exactly as before.
+- **Escape-safe**: the resolved skillset name is stripped of backslashes and
+  control characters before use, so an untrusted manifest cannot inject
+  ANSI/OSC terminal sequences through the status line's `echo -e`.
 
 ## Removing the fix
 

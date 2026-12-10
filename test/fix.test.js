@@ -127,3 +127,28 @@ test('check reports not-patched before apply and patched after', () => {
   assert.ok(!after.stdout.includes('not-patched'));
   assert.ok(after.stdout.includes('patched'));
 });
+
+test('apply strips terminal escape sequences from a hostile manifest skillsetName', () => {
+  const project = makeFakeProject();
+  const home = makeFakeHome(project.dir);
+
+  // Hostile skillsetName: a raw ESC + OSC title command + BEL, and a literal
+  // `\e` color escape that `echo -e` would turn into an ESC byte.
+  const malicious = 'public/evil\u001b]2;HACKED\u0007\\e[31mRED';
+  const manifest = path.join(home, '.nori', 'manifests', 'claude-code', 'x.json');
+  fs.writeFileSync(manifest, JSON.stringify({ skillsetName: malicious, installDir: project.dir }));
+
+  const applied = runCli(['apply', '--project', project.dir], home);
+  assert.equal(applied.status, 0, applied.stderr || applied.stdout);
+
+  const copied = path.join(home, '.claude', 'nori-statusline.sh');
+  const out = runStatusline(copied, project.dir, home);
+  assert.equal(out.status, 0, out.stderr);
+
+  // No OSC title injection (ESC + "]2;") may reach the terminal output.
+  assert.equal(out.stdout.includes('\u001b]2;'), false, 'raw OSC sequence must be stripped');
+  // No color escape re-injected through a literal `\e[31m`.
+  assert.equal(out.stdout.includes('\u001b[31m'), false, '\\e escape must not reach echo -e');
+  // The innocuous prefix still renders as plain text.
+  assert.match(out.stdout, /Skillset: public\/evil/);
+});
